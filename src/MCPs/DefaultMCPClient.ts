@@ -1,6 +1,6 @@
 import { MCPServerStreamableHttp } from "@openai/agents";
 
-class OlimpicaMCPClient {
+class DefaultMCPClient {
   private MCP: MCPServerStreamableHttp;
   private connectPromise?: Promise<void>;
   private isConnected = false;
@@ -41,4 +41,4 @@ class OlimpicaMCPClient {
   }
 }
 
-export const olimpicaMCPClient = new OlimpicaMCPClient()
+export const defaultMCPClient = new DefaultMCPClient()

@@ -1,10 +1,10 @@
 import { Agent } from "@openai/agents";
 import { userAgentBehavior } from "../constants/agents";
-import { olimpicaMCPClient } from "../MCPs/OlimpicaMCPClient";
+import { defaultMCPClient } from "../MCPs/DefaultMCPClient";
 
 export const UsersHandoff = new Agent({
   name: "Users Agent",
   instructions: userAgentBehavior,
-  mcpServers: [olimpicaMCPClient.toMCP()],
+  mcpServers: [defaultMCPClient.toMCP()],
   model: 'gpt-4.1-mini',
 });

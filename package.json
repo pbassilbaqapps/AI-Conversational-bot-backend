@@ -10,7 +10,7 @@
     "start:compiled": "node dist/index.js",
     "debug": "node --inspect --import tsx src/index.ts",
     "test": "echo \"Error: no test specified\" && exit 1",
-    "redis-start": "docker compose up -d"
+    "docker:compose": "docker compose up -d"
   },
   "keywords": [],
   "author": "",
