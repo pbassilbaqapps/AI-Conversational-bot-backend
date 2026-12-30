@@ -8,7 +8,7 @@ Read and follow [docs/GIT_WORKFLOW.md](docs/GIT_WORKFLOW.md) before changing any
 
 ## Project
 
-Node + TypeScript backend for a store chatbot (orders, shipping, users) built on `@openai/agents`, served over Socket.IO, with conversation history in Redis. The README, code comments, log messages, agent prompts and commit messages are in Spanish; follow that.
+Node + TypeScript backend for a store chatbot (orders, shipping, users) built on `@openai/agents`, served over Socket.IO, with conversation history in Redis. Code comments, log messages and agent prompts are in Spanish; follow that. The README is in English. Commit messages can be written in either English or Spanish.
 
 ## Commands
 

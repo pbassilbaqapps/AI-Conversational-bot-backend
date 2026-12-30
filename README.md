@@ -1,125 +1,125 @@
 # AI Conversational Bot Backend
 
-## 1. De que se trata el proyecto
+## 1. What the project is about
 
-Este proyecto es un backend en Node.js, Express y TypeScript para un bot conversacional con integracion de OpenAI.
+This project is a Node.js, Express and TypeScript backend for a conversational bot integrated with OpenAI.
 
-El servidor expone una API REST para validar que esta funcionando y un servidor de Socket.IO para recibir mensajes en tiempo real. Los mensajes los atiende un agente principal de OpenAI, que delega en un agente de ordenes o en un agente de usuarios. Estos dos agentes usan las herramientas de un servidor MCP, y el historial de cada conversacion se guarda en Redis.
+The server exposes a REST API to check that it is running and a Socket.IO server to receive messages in real time. Messages are handled by a main OpenAI agent, which delegates to an orders agent or a users agent. These two agents use the tools of an MCP server, and the history of each conversation is stored in Redis.
 
-Funcionalidades principales:
+Main features:
 
-- Servidor Express en el puerto configurado por `API_PORT` o, por defecto, `3000`.
-- Endpoint `GET /api/health` para verificar que el servidor esta activo.
-- Servidor Socket.IO en el puerto configurado por `SOCKET_PORT` o, por defecto, `3001`.
-- Agente principal con delegacion (handoffs) a los agentes de ordenes y usuarios.
-- Memoria de sesion en Redis, separada por `sessionId`.
-- Conexion a un servidor MCP en `http://localhost:3002/mcp`.
+- Express server on the port set by `API_PORT` or, by default, `3000`.
+- `GET /api/health` endpoint to check that the server is up.
+- Socket.IO server on the port set by `SOCKET_PORT` or, by default, `3001`.
+- Main agent with delegation (handoffs) to the orders and users agents.
+- Session memory in Redis, separated by `sessionId`.
+- Connection to an MCP server at `http://localhost:3002/mcp`.
 
-## 2. Como se ejecuta
+## 2. How to run it
 
-### Requisitos previos
+### Prerequisites
 
-- Node en la version indicada en `.nvmrc`: `v26.15.1`.
-- Docker Desktop, para levantar Redis.
-- El [proyecto del servidor MCP](https://github.com/pbassilbaqapps/AI-Conversational-bot-MCP).
-- Una API key de OpenAI.
+- Node in the version specified in `.nvmrc`: `v26.15.1`.
+- Docker Desktop, to run Redis.
+- The [MCP server project](https://github.com/pbassilbaqapps/AI-Conversational-bot-MCP).
+- An OpenAI API key.
 
-### Paso 1: instalar las dependencias
+### Step 1: install the dependencies
 
 ```bash
 npm install
 ```
 
-### Paso 2: configurar las variables de entorno
+### Step 2: configure the environment variables
 
-Crea un archivo `.env` tomando como referencia `.env.example`:
+Create a `.env` file using `.env.example` as a reference:
 
 ```env
 API_PORT=3000
 SOCKET_PORT=3001
-OPENAI_API_KEY=tu_api_key_de_openai
-OPENAI_MODEL=gpt-4.1-mini
+OPENAI_API_KEY=your_openai_api_key
+OPENAI_MODEL=your_preferred_model
 REDIS_URL=redis://localhost:6379
 OLIMPICA_COREEB_MCP_API_KEY=
 ```
 
-| Variable | Obligatoria | Valor por defecto | Para que sirve |
+| Variable | Required | Default value | What it is for |
 | --- | --- | --- | --- |
-| `API_PORT` | No | `3000` | Puerto de la API REST. |
-| `SOCKET_PORT` | No | `3001` | Puerto de Socket.IO. |
-| `OPENAI_API_KEY` | Si | | API key de OpenAI. |
-| `OPENAI_MODEL` | No | `gpt-4.1-mini` | Modelo del agente principal. |
-| `REDIS_URL` | No | `redis://localhost:6379` | Conexion a Redis. |
-| `OLIMPICA_COREEB_MCP_API_KEY` | No | | El codigo todavia no la usa. |
+| `API_PORT` | No | `3000` | REST API port. |
+| `SOCKET_PORT` | No | `3001` | Socket.IO port. |
+| `OPENAI_API_KEY` | Yes | | OpenAI API key. |
+| `OPENAI_MODEL` | No | `gpt-4.1-mini` | Model of the main agent. |
+| `REDIS_URL` | No | `redis://localhost:6379` | Redis connection. |
+| `OLIMPICA_COREEB_MCP_API_KEY` | No | | The code does not use it yet. |
 
-### Paso 3: levantar Redis
+### Step 3: start Redis
 
 ```bash
 npm run docker:compose
 ```
 
-Esto crea un contenedor llamado `Redis` en el puerto `6379`, con los datos persistidos en un volumen.
+This creates a container called `Redis` on port `6379`, with the data persisted in a volume.
 
-### Paso 4: levantar el servidor MCP
+### Step 4: start the MCP server
 
-En la carpeta del proyecto MCP:
+In the MCP project folder:
 
 ```bash
 npm install
 npm run dev
 ```
 
-El servidor MCP debe estar disponible en `http://localhost:3002/mcp` **antes** de iniciar el backend. Si la conexion falla, no se levantan ni la API ni el socket.
+The MCP server must be available at `http://localhost:3002/mcp` **before** starting the backend. If the connection fails, neither the API nor the socket starts.
 
-### Paso 5: ejecutar el backend
+### Step 5: run the backend
 
-Modo desarrollo (con watch):
+Development mode (with watch):
 
 ```bash
 npm run dev
 ```
 
-Sin modo watch:
+Without watch mode:
 
 ```bash
 npm start
 ```
 
-Modo depuracion (tambien esta disponible la configuracion de VS Code en `.vscode/launch.json`):
+Debug mode (the VS Code configuration in `.vscode/launch.json` is also available):
 
 ```bash
 npm run debug
 ```
 
-Compilar TypeScript y ejecutar la version compilada:
+Compile TypeScript and run the compiled version:
 
 ```bash
 npm run build
 npm run start:compiled
 ```
 
-## 3. Que hay que tener en cuenta para ejecutarlo
+## 3. What to keep in mind when running it
 
-- El archivo `.env` debe incluir `OPENAI_API_KEY`; si no esta definida, la aplicacion falla al iniciar.
-- `OPENAI_MODEL` solo cambia el modelo del agente principal. Los agentes de ordenes y usuarios usan siempre `gpt-4.1-mini`.
-- La URL del servidor MCP esta fija en `src/MCPs/DefaultMCPClient.ts`.
+- The `.env` file must include `OPENAI_API_KEY`; if it is not defined, the application fails on startup.
+- `OPENAI_MODEL` only changes the model of the main agent. The orders and users agents always use `gpt-4.1-mini`.
+- The MCP server URL is hardcoded in `src/MCPs/DefaultMCPClient.ts`.
 
-### Como usar el Socket
+### How to use the Socket
 
-- El cliente debe conectarse a `http://localhost:3001` (o al puerto definido en `SOCKET_PORT`).
-- Los mensajes se envian como un texto en formato JSON.
+- The client must connect to `http://localhost:3001` (or to the port defined in `SOCKET_PORT`).
+- Messages are sent as a JSON-formatted string.
 
-| Evento que se emite | Contenido | Evento de respuesta |
+| Emitted event | Content | Response event |
 | --- | --- | --- |
 | `message_in` | `{"message": "...", "sessionId": "..."}` | `messages_updated` |
 | `clear_session` | `{"sessionId": "..."}` | `messages_updated` |
-| `test` | Cualquier valor | `test_response` |
+| `test` | Any value | `test_response` |
 
-- `message_in` envia un mensaje al bot.
-- `clear_session` borra de Redis el historial de la sesion.
-- `test` sirve para comprobar que la comunicacion por socket funciona.
+- `message_in` sends a message to the bot.
+- `clear_session` deletes the session history from Redis.
+- `test` is used to check that socket communication works.
 
-Ejemplo de uso desde un cliente Socket.IO:
+Usage example from a Socket.IO client:
 
 ```ts
 import { io } from "socket.io-client";
@@ -127,7 +127,7 @@ import { io } from "socket.io-client";
 const socket = io("http://localhost:3001");
 
 const messageObject = {
-  message: "Hola!",
+  message: "Hello!",
   sessionId: "12345",
 };
 
@@ -138,14 +138,14 @@ socket.on("messages_updated", (message) => {
 socket.emit("message_in", JSON.stringify(messageObject));
 ```
 
-### Como usar el API Rest
+### How to use the REST API
 
-- La API se ejecuta en `http://localhost:3000` (o en el puerto definido en `API_PORT`).
-- El endpoint `GET /api/health` devuelve una respuesta de prueba.
+- The API runs at `http://localhost:3000` (or on the port defined in `API_PORT`).
+- The `GET /api/health` endpoint returns a test response.
 
-## 4. Flujo de archivos
+## 4. File flow
 
-Se lee de izquierda a derecha. Las lineas continuas son llamadas y las punteadas son las instrucciones de los agentes.
+Read it from left to right. Solid lines are calls and dotted lines are the agents' instructions.
 
 ```mermaid
 flowchart LR
@@ -165,13 +165,13 @@ flowchart LR
     prompts -.-> handoffs
 ```
 
-| Archivo | Responsabilidad |
+| File | Responsibility |
 | --- | --- |
-| `src/index.ts` | Punto de entrada: conecta el MCP y luego levanta el socket y la API REST. |
-| `src/services/SocketService.ts` | Recibe los eventos del cliente y devuelve las respuestas. |
-| `src/services/AgentService.ts` | Crea el agente principal, se conecta a Redis y ejecuta cada mensaje. |
-| `src/services/RedisService.ts` | Lee, guarda y borra el historial de cada sesion. |
-| `src/handoffs/orders.handoff.ts` | Define el agente de ordenes. |
-| `src/handoffs/users.handoff.ts` | Define el agente de usuarios. |
-| `src/constants/agents.ts` | Instrucciones de los tres agentes. |
-| `src/MCPs/DefaultMCPClient.ts` | Cliente del servidor MCP que comparten los agentes de ordenes y usuarios. |
+| `src/index.ts` | Entry point: connects the MCP and then starts the socket and the REST API. |
+| `src/services/SocketService.ts` | Receives the client events and returns the responses. |
+| `src/services/AgentService.ts` | Creates the main agent, connects to Redis and runs each message. |
+| `src/services/RedisService.ts` | Reads, saves and deletes the history of each session. |
+| `src/handoffs/orders.handoff.ts` | Defines the orders agent. |
+| `src/handoffs/users.handoff.ts` | Defines the users agent. |
+| `src/constants/agents.ts` | Instructions of the three agents. |
+| `src/MCPs/DefaultMCPClient.ts` | MCP server client shared by the orders and users agents. |
