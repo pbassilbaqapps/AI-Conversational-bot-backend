@@ -38,7 +38,7 @@ After the prefix comes a short lowercase description separated by hyphens, for e
 
 ### 2. Make the changes on the branch
 
-Commit messages are written in Spanish, and commits are made only on the branch. Before every commit or push, check which branch you are on:
+Commit messages can be written in either English or Spanish, and commits are made only on the branch. Before every commit or push, check which branch you are on:
 
 ```bash
 git branch --show-current
